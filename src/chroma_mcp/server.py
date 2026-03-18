@@ -74,12 +74,10 @@ def get_chroma_client(args=None):
     global _chroma_client
     if _chroma_client is None:
         if args is None:
-            # Create parser and parse args if not provided
             parser = create_parser()
             args = parser.parse_args()
         
-        # Load environment variables from .env file if it exists
-        load_dotenv(dotenv_path=args.dotenv_path)
+        load_dotenv(dotenv_path=args.env_path)
         if args.client_type == 'http':
             if not args.host:
                 raise ValueError("Host must be provided via --host flag or CHROMA_HOST environment variable when using HTTP client")
@@ -91,7 +89,6 @@ def get_chroma_client(args=None):
                     chroma_client_auth_credentials=args.custom_auth_credentials
                 )
             
-            # Handle SSL configuration
             try:
                 _chroma_client = chromadb.HttpClient(
                     host=args.host,
@@ -117,7 +114,7 @@ def get_chroma_client(args=None):
             try:
                 _chroma_client = chromadb.HttpClient(
                     host="api.trychroma.com",
-                    ssl=True,  # Always use SSL for cloud
+                    ssl=True,
                     tenant=args.tenant,
                     database=args.database,
                     headers={
@@ -135,7 +132,7 @@ def get_chroma_client(args=None):
             if not args.data_dir:
                 raise ValueError("Data directory must be provided via --data-dir flag when using persistent client")
             _chroma_client = chromadb.PersistentClient(path=args.data_dir)
-        else:  # ephemeral
+        else:
             _chroma_client = chromadb.EphemeralClient()
             
     return _chroma_client
@@ -632,39 +629,18 @@ def validate_thought_data(input_data: Dict) -> Dict:
 
 def main():
     """Entry point for the Chroma MCP server."""
+    # Create parser and parse args
     parser = create_parser()
     args = parser.parse_args()
     
-    if args.dotenv_path:
-        load_dotenv(dotenv_path=args.dotenv_path)
-        # re-parse args to read the updated environment variables
-        parser = create_parser()
-        args = parser.parse_args()
+    # Load environment variables from .env file if it exists
+    load_dotenv(dotenv_path=args.dotenv_path)
     
-    # Validate required arguments based on client type
-    if args.client_type == 'http':
-        if not args.host:
-            parser.error("Host must be provided via --host flag or CHROMA_HOST environment variable when using HTTP client")
+    # Initialize the Chroma client
+    get_chroma_client(args)
     
-    elif args.client_type == 'cloud':
-        if not args.tenant:
-            parser.error("Tenant must be provided via --tenant flag or CHROMA_TENANT environment variable when using cloud client")
-        if not args.database:
-            parser.error("Database must be provided via --database flag or CHROMA_DATABASE environment variable when using cloud client")
-        if not args.api_key:
-            parser.error("API key must be provided via --api-key flag or CHROMA_API_KEY environment variable when using cloud client")
-    
-    # Initialize client with parsed args
-    try:
-        get_chroma_client(args)
-        print("Successfully initialized Chroma client")
-    except Exception as e:
-        print(f"Failed to initialize Chroma client: {str(e)}")
-        raise
-    
-    # Initialize and run the server
-    print("Starting MCP server")
-    mcp.run(transport='stdio')
+    # Run the FastMCP server
+    mcp.run()
     
 if __name__ == "__main__":
     main()
