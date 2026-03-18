@@ -632,7 +632,6 @@ def validate_thought_data(input_data: Dict) -> Dict:
 
 def main():
     """Entry point for the Chroma MCP server."""
-    parser = create_parser()
     args = parser.parse_args()
     
     if args.dotenv_path:
