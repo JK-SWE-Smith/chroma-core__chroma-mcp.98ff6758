@@ -85,11 +85,6 @@ def get_chroma_client(args=None):
                 raise ValueError("Host must be provided via --host flag or CHROMA_HOST environment variable when using HTTP client")
             
             settings = Settings()
-            if args.custom_auth_credentials:
-                settings = Settings(
-                    chroma_client_auth_provider="chromadb.auth.basic_authn.BasicAuthClientProvider",
-                    chroma_client_auth_credentials=args.custom_auth_credentials
-                )
             
             # Handle SSL configuration
             try:
@@ -105,38 +100,6 @@ def get_chroma_client(args=None):
             except Exception as e:
                 print(f"Error connecting to HTTP client: {str(e)}")
                 raise
-            
-        elif args.client_type == 'cloud':
-            if not args.tenant:
-                raise ValueError("Tenant must be provided via --tenant flag or CHROMA_TENANT environment variable when using cloud client")
-            if not args.database:
-                raise ValueError("Database must be provided via --database flag or CHROMA_DATABASE environment variable when using cloud client")
-            if not args.api_key:
-                raise ValueError("API key must be provided via --api-key flag or CHROMA_API_KEY environment variable when using cloud client")
-            
-            try:
-                _chroma_client = chromadb.HttpClient(
-                    host="api.trychroma.com",
-                    ssl=True,  # Always use SSL for cloud
-                    tenant=args.tenant,
-                    database=args.database,
-                    headers={
-                        'x-chroma-token': args.api_key
-                    }
-                )
-            except ssl.SSLError as e:
-                print(f"SSL connection failed: {str(e)}")
-                raise
-            except Exception as e:
-                print(f"Error connecting to cloud client: {str(e)}")
-                raise
-                
-        elif args.client_type == 'persistent':
-            if not args.data_dir:
-                raise ValueError("Data directory must be provided via --data-dir flag when using persistent client")
-            _chroma_client = chromadb.PersistentClient(path=args.data_dir)
-        else:  # ephemeral
-            _chroma_client = chromadb.EphemeralClient()
             
     return _chroma_client
 
