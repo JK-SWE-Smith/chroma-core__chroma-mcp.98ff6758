@@ -91,21 +91,6 @@ def get_chroma_client(args=None):
                     chroma_client_auth_credentials=args.custom_auth_credentials
                 )
             
-            # Handle SSL configuration
-            try:
-                _chroma_client = chromadb.HttpClient(
-                    host=args.host,
-                    port=args.port if args.port else None,
-                    ssl=args.ssl,
-                    settings=settings
-                )
-            except ssl.SSLError as e:
-                print(f"SSL connection failed: {str(e)}")
-                raise
-            except Exception as e:
-                print(f"Error connecting to HTTP client: {str(e)}")
-                raise
-            
         elif args.client_type == 'cloud':
             if not args.tenant:
                 raise ValueError("Tenant must be provided via --tenant flag or CHROMA_TENANT environment variable when using cloud client")
