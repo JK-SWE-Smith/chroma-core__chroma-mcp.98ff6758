@@ -91,21 +91,6 @@ def get_chroma_client(args=None):
                     chroma_client_auth_credentials=args.custom_auth_credentials
                 )
             
-            # Handle SSL configuration
-            try:
-                _chroma_client = chromadb.HttpClient(
-                    host=args.host,
-                    port=args.port if args.port else None,
-                    ssl=args.ssl,
-                    settings=settings
-                )
-            except ssl.SSLError as e:
-                print(f"SSL connection failed: {str(e)}")
-                raise
-            except Exception as e:
-                print(f"Error connecting to HTTP client: {str(e)}")
-                raise
-            
         elif args.client_type == 'cloud':
             if not args.tenant:
                 raise ValueError("Tenant must be provided via --tenant flag or CHROMA_TENANT environment variable when using cloud client")
@@ -640,19 +625,6 @@ def main():
         # re-parse args to read the updated environment variables
         parser = create_parser()
         args = parser.parse_args()
-    
-    # Validate required arguments based on client type
-    if args.client_type == 'http':
-        if not args.host:
-            parser.error("Host must be provided via --host flag or CHROMA_HOST environment variable when using HTTP client")
-    
-    elif args.client_type == 'cloud':
-        if not args.tenant:
-            parser.error("Tenant must be provided via --tenant flag or CHROMA_TENANT environment variable when using cloud client")
-        if not args.database:
-            parser.error("Database must be provided via --database flag or CHROMA_DATABASE environment variable when using cloud client")
-        if not args.api_key:
-            parser.error("API key must be provided via --api-key flag or CHROMA_API_KEY environment variable when using cloud client")
     
     # Initialize client with parsed args
     try:
