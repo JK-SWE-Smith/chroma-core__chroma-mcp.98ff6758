@@ -74,12 +74,10 @@ def get_chroma_client(args=None):
     global _chroma_client
     if _chroma_client is None:
         if args is None:
-            # Create parser and parse args if not provided
             parser = create_parser()
             args = parser.parse_args()
         
-        # Load environment variables from .env file if it exists
-        load_dotenv(dotenv_path=args.dotenv_path)
+        load_dotenv(dotenv_path=args.env_path)
         if args.client_type == 'http':
             if not args.host:
                 raise ValueError("Host must be provided via --host flag or CHROMA_HOST environment variable when using HTTP client")
@@ -91,7 +89,6 @@ def get_chroma_client(args=None):
                     chroma_client_auth_credentials=args.custom_auth_credentials
                 )
             
-            # Handle SSL configuration
             try:
                 _chroma_client = chromadb.HttpClient(
                     host=args.host,
@@ -117,7 +114,7 @@ def get_chroma_client(args=None):
             try:
                 _chroma_client = chromadb.HttpClient(
                     host="api.trychroma.com",
-                    ssl=True,  # Always use SSL for cloud
+                    ssl=True,
                     tenant=args.tenant,
                     database=args.database,
                     headers={
@@ -135,7 +132,7 @@ def get_chroma_client(args=None):
             if not args.data_dir:
                 raise ValueError("Data directory must be provided via --data-dir flag when using persistent client")
             _chroma_client = chromadb.PersistentClient(path=args.data_dir)
-        else:  # ephemeral
+        else:
             _chroma_client = chromadb.EphemeralClient()
             
     return _chroma_client
