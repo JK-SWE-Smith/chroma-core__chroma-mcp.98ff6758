@@ -63,7 +63,7 @@ def create_parser():
     parser.add_argument('--ssl', 
                        help='Use SSL (optional for http client)', 
                        type=lambda x: x.lower() in ['true', 'yes', '1', 't', 'y'],
-                       default=os.getenv('CHROMA_SSL', 'true').lower() in ['true', 'yes', '1', 't', 'y'])
+                       default=os.getenv('CHROMA_SSL', 'false').lower() in ['true', 'yes', '1', 't', 'y'])
     parser.add_argument('--dotenv-path', 
                        help='Path to .env file', 
                        default=os.getenv('CHROMA_DOTENV_PATH', '.chroma_env'))
