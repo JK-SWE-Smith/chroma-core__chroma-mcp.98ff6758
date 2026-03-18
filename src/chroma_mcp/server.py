@@ -34,39 +34,79 @@ _chroma_client = None
 
 def create_parser():
     """Create and return the argument parser."""
-    parser = argparse.ArgumentParser(description='FastMCP server for Chroma DB')
-    parser.add_argument('--client-type', 
-                       choices=['http', 'cloud', 'persistent', 'ephemeral'],
-                       default=os.getenv('CHROMA_CLIENT_TYPE', 'ephemeral'),
-                       help='Type of Chroma client to use')
-    parser.add_argument('--data-dir',
-                       default=os.getenv('CHROMA_DATA_DIR'),
-                       help='Directory for persistent client data (only used with persistent client)')
-    parser.add_argument('--host', 
-                       help='Chroma host (required for http client)', 
-                       default=os.getenv('CHROMA_HOST'))
-    parser.add_argument('--port', 
-                       help='Chroma port (optional for http client)', 
-                       default=os.getenv('CHROMA_PORT'))
-    parser.add_argument('--custom-auth-credentials',
-                       help='Custom auth credentials (optional for http client)', 
-                       default=os.getenv('CHROMA_CUSTOM_AUTH_CREDENTIALS'))
-    parser.add_argument('--tenant', 
-                       help='Chroma tenant (optional for http client)', 
-                       default=os.getenv('CHROMA_TENANT'))
-    parser.add_argument('--database', 
-                       help='Chroma database (required if tenant is provided)', 
-                       default=os.getenv('CHROMA_DATABASE'))
-    parser.add_argument('--api-key', 
-                       help='Chroma API key (required if tenant is provided)', 
-                       default=os.getenv('CHROMA_API_KEY'))
-    parser.add_argument('--ssl', 
-                       help='Use SSL (optional for http client)', 
-                       type=lambda x: x.lower() in ['true', 'yes', '1', 't', 'y'],
-                       default=os.getenv('CHROMA_SSL', 'true').lower() in ['true', 'yes', '1', 't', 'y'])
-    parser.add_argument('--dotenv-path', 
-                       help='Path to .env file', 
-                       default=os.getenv('CHROMA_DOTENV_PATH', '.chroma_env'))
+    parser = argparse.ArgumentParser(description="Chroma MCP Server")
+    
+    parser.add_argument(
+        "--client-type",
+        type=str,
+        choices=["http", "cloud", "persistent", "ephemeral"],
+        default=os.environ.get("CHROMA_CLIENT_TYPE", "ephemeral"),
+        help="Type of Chroma client to use (http, cloud, persistent, ephemeral)"
+    )
+    
+    parser.add_argument(
+        "--host",
+        type=str,
+        default=os.environ.get("CHROMA_HOST"),
+        help="Host for HTTP client (can also set CHROMA_HOST env var)"
+    )
+    
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=None,
+        help="Port for HTTP client"
+    )
+    
+    parser.add_argument(
+        "--ssl",
+        action="store_true",
+        default=False,
+        help="Use SSL for HTTP client"
+    )
+    
+    parser.add_argument(
+        "--tenant",
+        type=str,
+        default=os.environ.get("CHROMA_TENANT"),
+        help="Tenant for cloud client (can also set CHROMA_TENANT env var)"
+    )
+    
+    parser.add_argument(
+        "--database",
+        type=str,
+        default=os.environ.get("CHROMA_DATABASE"),
+        help="Database for cloud client (can also set CHROMA_DATABASE env var)"
+    )
+    
+    parser.add_argument(
+        "--api-key",
+        type=str,
+        default=os.environ.get("CHROMA_API_KEY"),
+        help="API key for cloud client (can also set CHROMA_API_KEY env var)"
+    )
+    
+    parser.add_argument(
+        "--data-dir",
+        type=str,
+        default=os.environ.get("CHROMA_DATA_DIR"),
+        help="Data directory for persistent client"
+    )
+    
+    parser.add_argument(
+        "--dotenv-path",
+        type=str,
+        default=None,
+        help="Path to .env file"
+    )
+    
+    parser.add_argument(
+        "--custom-auth-credentials",
+        type=str,
+        default=os.environ.get("CHROMA_AUTH_CREDENTIALS"),
+        help="Custom auth credentials for HTTP client"
+    )
+    
     return parser
 
 def get_chroma_client(args=None):
