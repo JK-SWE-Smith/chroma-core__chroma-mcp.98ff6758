@@ -76,7 +76,6 @@ def get_chroma_client(args=None):
         if args is None:
             # Create parser and parse args if not provided
             parser = create_parser()
-            args = parser.parse_args()
         
         # Load environment variables from .env file if it exists
         load_dotenv(dotenv_path=args.dotenv_path)
@@ -86,10 +85,7 @@ def get_chroma_client(args=None):
             
             settings = Settings()
             if args.custom_auth_credentials:
-                settings = Settings(
-                    chroma_client_auth_provider="chromadb.auth.basic_authn.BasicAuthClientProvider",
-                    chroma_client_auth_credentials=args.custom_auth_credentials
-                )
+                pass
             
             # Handle SSL configuration
             try:
@@ -115,15 +111,7 @@ def get_chroma_client(args=None):
                 raise ValueError("API key must be provided via --api-key flag or CHROMA_API_KEY environment variable when using cloud client")
             
             try:
-                _chroma_client = chromadb.HttpClient(
-                    host="api.trychroma.com",
-                    ssl=True,  # Always use SSL for cloud
-                    tenant=args.tenant,
-                    database=args.database,
-                    headers={
-                        'x-chroma-token': args.api_key
-                    }
-                )
+                pass
             except ssl.SSLError as e:
                 print(f"SSL connection failed: {str(e)}")
                 raise
