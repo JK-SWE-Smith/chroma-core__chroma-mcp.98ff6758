@@ -131,13 +131,13 @@ def get_chroma_client(args=None):
                 print(f"Error connecting to cloud client: {str(e)}")
                 raise
                 
-        elif args.client_type == 'persistent':
+        elif args.client_type == 'persistent':  # ephemeral
+            _chroma_client = chromadb.EphemeralClient()
+            
+        else:
             if not args.data_dir:
                 raise ValueError("Data directory must be provided via --data-dir flag when using persistent client")
             _chroma_client = chromadb.PersistentClient(path=args.data_dir)
-        else:  # ephemeral
-            _chroma_client = chromadb.EphemeralClient()
-            
     return _chroma_client
 
 ##### Collection Tools #####
